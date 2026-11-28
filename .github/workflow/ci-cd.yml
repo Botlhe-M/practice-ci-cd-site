@@ -1,0 +1,61 @@
+name: Static Site CI/CD
+
+# Run this pipeline whenever you push to 'main' or open a pull request
+# In essesce, this pipeline will run on every change to the 'main' branch and on every pull request targeting 'main'.
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+# Required permissions so GitHub Actions can deploy to GitHub Pages
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  # JOB 1: Continuous Integration (Quality Checks)
+  # Name of job is 'test' and it runs on the latest Ubuntu environment
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository files
+        uses: actions/checkout@v7
+
+      - name: Validate HTML syntax
+      # a predefined GitHub Action that validates HTML files in the repository
+        uses: Cyb3r-Jak3/html5validator-action@v7.2.0
+        with:
+          root: .
+        # run: used to specify the command to run in the action.
+
+      - name: Check for broken links
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --verbose --no-progress './**/*.html'
+
+  # JOB 2: Continuous Deployment (Only runs if 'test' succeeds and branch is 'main')
+  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository files
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site files as artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          # Uploads the root folder containing your HTML/CSS/JS
+          path: '.'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
