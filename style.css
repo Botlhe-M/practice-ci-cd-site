@@ -18,7 +18,14 @@ body {
   text-align: center;
 }
 
-button {
+.button-container {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.button {
   background-color: #2563eb;
   color: #ffffff;
   border: none;
@@ -28,6 +35,9 @@ button {
   cursor: pointer;
 }
 
-button:hover {
+.button:hover {
   background-color: #1d4ed8;
+}
+a {
+    text-decoration: none;
 }
